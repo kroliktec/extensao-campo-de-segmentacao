@@ -58,18 +58,30 @@ function App() {
       <div className="app">
         <Box mt={1} width={"88%"} boxShadow={"0 0 0 black"}>
           <Divider variant="middle" sx={{ mt: 2 }} />
-          <Link to={"/create-attribute"}>
+          {attendance ? (
+            <Link to={"/create-attribute"}>
+              <Button
+                sx={{ width: "100%", mb: "2%" }}
+                startIcon={<AddCircleOutlineIcon />}
+                variant="contained"
+                color="secondary"
+                type="button"
+              >
+                Novo Atributo
+              </Button>
+            </Link>
+          ) : (
             <Button
               sx={{ width: "100%", mb: "2%" }}
               startIcon={<AddCircleOutlineIcon />}
               variant="contained"
               color="secondary"
               type="button"
-              disabled={!attendance}
+              disabled={true}
             >
               Novo Atributo
             </Button>
-          </Link>
+          )}
           <Divider variant="middle" sx={{ mt: 2 }} />
 
           {isLoading ? (
