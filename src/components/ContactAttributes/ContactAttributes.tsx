@@ -1,18 +1,22 @@
-import { Box, Grid, TextField, Typography } from "@mui/material";
+import { DeleteOutline } from "@mui/icons-material";
+import { Box, Button, Grid, TextField, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { setContactAttributes } from "../../api/chatlabel/contacts/contacts";
 import { Attribute } from "../../api/chatlabel/types/user-attributes.type";
+import { confirmDialogWlClient } from "../../api/wl-client/wl.utils";
 
 interface ContactAttributesProps {
   attributes: Attribute[];
   contactId: string;
   canalId: string;
+  onRefresh?: () => void;
 }
 
 export function ContactAttributes({
   attributes,
   contactId,
   canalId,
+  onRefresh,
 }: ContactAttributesProps) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [activeKey, setActiveKey] = useState<string | null>(null);
@@ -65,6 +69,17 @@ export function ContactAttributes({
     setValues((prev) => ({ ...prev, [key]: newValue }));
   };
 
+  const handleDelete = async (key: string) => {
+    await confirmDialogWlClient({
+      title: "Atenção!",
+      text: `Realmente deseja deletar o atributo ${key}?`,
+      callback: (confim) => {
+        if (confim) console.log("dei o boga");
+        if (onRefresh) onRefresh();
+      },
+    });
+  };
+
   const saveAttribute = async (
     contactId: string,
     att: Attribute,
@@ -90,21 +105,47 @@ export function ContactAttributes({
                   borderColor: "#d0d0d0",
                   boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
                 },
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.5,
               }}
             >
-              <Typography
-                variant="body2"
+              <Box
                 sx={{
-                  fontWeight: 600,
-                  color: "#424242",
-                  mb: 1.5,
-                  fontSize: "0.8rem",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.3px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  mb: 1,
                 }}
               >
-                {attribute.Key}
-              </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontWeight: 600,
+                    color: "#424242",
+                    fontSize: "0.8rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.3px",
+                  }}
+                >
+                  {attribute.Key}
+                </Typography>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  size="small"
+                  sx={{
+                    minWidth: 0,
+                    px: 1.5,
+                    borderRadius: 1.5,
+                    fontWeight: 600,
+                  }}
+                  onClick={() => handleDelete(attribute.Key)}
+                >
+                  {/* Apagar */}
+                  <DeleteOutline></DeleteOutline>
+                </Button>
+              </Box>
 
               <TextField
                 fullWidth

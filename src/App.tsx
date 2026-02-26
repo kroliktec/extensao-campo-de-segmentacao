@@ -7,13 +7,13 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getContactAttributes } from "./api/chatlabel/contacts/contacts";
 import { Attribute } from "./api/chatlabel/types/user-attributes.type";
 import "./App.css";
 import { ContactAttributes } from "./components/ContactAttributes/ContactAttributes";
 import initializeExtension from "./components/extension/Extension";
 import { useAttendance } from "./context/AttendanceContext";
-import { Link } from "react-router-dom";
 
 function App() {
   const { attendance, setAttendance } = useAttendance();
@@ -42,22 +42,33 @@ function App() {
     })();
   }, [attendance]);
 
+  const fetchAttributes = async () => {
+    if (!attendance) return;
+    setIsLoading(true);
+    const contactAtbs = await getContactAttributes(
+      attendance.contato.id,
+      attendance.canalId,
+    );
+    setContractAttributes(contactAtbs.length ? contactAtbs : []);
+    setIsLoading(false);
+  };
+
   return (
     <>
       <div className="app">
-        <Box mt={1} width={"88%"}>
+        <Box mt={1} width={"88%"} boxShadow={"0 0 0 black"}>
           <Divider variant="middle" sx={{ mt: 2 }} />
-          <Link to={"create-attribute"}>
-          <Button
-            sx={{ width: "100%", mb: "2%" }}
-            startIcon={<AddCircleOutlineIcon />}
-            variant="contained"
-            color="secondary"
-            type="button"
-            disabled={!attendance}
-          >
-            Novo Atributo
-          </Button>
+          <Link to={"/create-attribute"}>
+            <Button
+              sx={{ width: "100%", mb: "2%" }}
+              startIcon={<AddCircleOutlineIcon />}
+              variant="contained"
+              color="secondary"
+              type="button"
+              disabled={!attendance}
+            >
+              Novo Atributo
+            </Button>
           </Link>
           <Divider variant="middle" sx={{ mt: 2 }} />
 
@@ -115,6 +126,7 @@ function App() {
                   canalId={attendance.canalId}
                   contactId={attendance.contato.id}
                   attributes={contractAttributes}
+                  onRefresh={fetchAttributes}
                 />
               )}
               {attendance && contractAttributes.length === 0 && (

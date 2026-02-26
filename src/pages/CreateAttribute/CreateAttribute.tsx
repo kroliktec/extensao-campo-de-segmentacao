@@ -24,17 +24,14 @@ export function CreateAttribute() {
           alignItems: "center",
           justifyContent: "center",
           minHeight: "100vh",
-          backgroundColor: "#fafafa",
         }}
       >
         <Box
           sx={{
             width: "100%",
-            maxWidth: 520,
-            backgroundColor: "white",
+            // maxWidth: 520,
             borderRadius: 2,
             p: 4,
-            boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -101,12 +98,6 @@ export function CreateAttribute() {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleSave();
-    }
-  };
-
   return (
     <Box
       sx={{
@@ -115,19 +106,18 @@ export function CreateAttribute() {
         alignItems: "start",
         justifyContent: "start",
         minHeight: "100vh",
-        backgroundColor: "#fafafa",
-        width: '88%',
-        marginRight: '5px'
+        width: "88%",
+        marginRight: "5px",
       }}
     >
       <Box
         sx={{
           width: "100%",
           maxWidth: 520,
-          backgroundColor: "white",
+          // backgroundColor: "white",
           borderRadius: 2,
           p: 4,
-          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
+          // boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
@@ -184,11 +174,24 @@ export function CreateAttribute() {
               variant="body2"
               sx={{
                 color: "#999",
-                mb: 3,
+                mb: 1.5,
                 textAlign: "center",
               }}
             >
               Preencha os dados abaixo para criar um novo atributo
+            </Typography>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "#d32f2f",
+                mb: 2,
+                textAlign: "center",
+                display: "block",
+                fontWeight: 500,
+              }}
+            >
+              Atenção: se você informar o nome de um atributo que já existe, o
+              novo valor irá sobrescrever o anterior.
             </Typography>
 
             <TextField
@@ -197,7 +200,9 @@ export function CreateAttribute() {
               placeholder="Ex: CPF, RG, Email"
               value={attributeKey}
               onChange={(e) => setAttributeKey(e.target.value)}
-              onKeyPress={handleKeyPress}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSave();
+              }}
               disabled={isLoading}
               sx={{ mb: 2, fontWeight: 500, fontSize: "1rem" }}
               variant="outlined"
@@ -209,7 +214,9 @@ export function CreateAttribute() {
               placeholder="Ex: 123.456.789-00"
               value={attributeValue}
               onChange={(e) => setAttributeValue(e.target.value)}
-              onKeyPress={handleKeyPress}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSave();
+              }}
               disabled={isLoading}
               sx={{ mb: 3, fontWeight: 500, fontSize: "1rem" }}
               variant="outlined"
