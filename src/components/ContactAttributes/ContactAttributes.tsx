@@ -74,7 +74,16 @@ export function ContactAttributes({
       title: "Atenção!",
       text: `Realmente deseja deletar o atributo ${key}?`,
       callback: (confim) => {
-        if (confim) console.log("dei o boga");
+        if (confim)
+          saveAttribute(
+            contactId,
+            {
+              Key: key,
+              Value: "",
+              Description: "",
+            },
+            canalId,
+          );
         if (onRefresh) onRefresh();
       },
     });

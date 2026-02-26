@@ -23,7 +23,7 @@ export function CreateAttribute() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          minHeight: "100vh",
+          // minHeight: "100vh",
         }}
       >
         <Box
@@ -35,7 +35,6 @@ export function CreateAttribute() {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 3,
           }}
         >
           <Typography
@@ -101,19 +100,17 @@ export function CreateAttribute() {
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "start",
-        justifyContent: "start",
-        minHeight: "100vh",
-        width: "88%",
-        marginRight: "5px",
+        // display: "flex",
+        // flexDirection: "column",
+        // alignItems: "start",
+        // justifyContent: "start",
+        width: "84%",
       }}
     >
       <Box
         sx={{
           width: "100%",
-          maxWidth: 520,
+          // maxWidth: 520,
           // backgroundColor: "white",
           borderRadius: 2,
           p: 4,
@@ -121,7 +118,7 @@ export function CreateAttribute() {
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          gap: 3,
+          // gap: 3,
         }}
       >
         {success ? (
