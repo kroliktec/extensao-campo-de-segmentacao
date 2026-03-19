@@ -9,8 +9,8 @@ Extensão para gerenciar atributos de contatos integrada ao ChatLabel. Permite c
 ### 1️⃣ Clonar o Repositório
 
 ```bash
-git clone <url-do-repositorio>
-cd campos-de-segmentacao
+git clone git@github.com:kroliktec/extensao-campo-de-segmentacao.git
+cd extensao-campo-de-segmentacao
 ```
 
 ### 2️⃣ Rodar com Docker Compose
