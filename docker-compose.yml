@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     container_name: extensao-campos-segmentacao
     ports:
-      - "3001:80"
+      - "48016:80"
     environment:
       - NODE_ENV=production
     restart: unless-stopped
