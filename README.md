@@ -1,218 +1,180 @@
-# Template Base - Extensão ChatLabel
+# Extensão de Campos de Segmentação - ChatLabel
 
-Template base para criar extensões de atendimento integradas ao ChatLabel.
+Extensão para gerenciar atributos de contatos integrada ao ChatLabel. Permite criar, consultar e editar campos de segmentação de forma simples e eficiente.
 
-## 📋 Sobre
+## ⚡ Quick Start
 
-Este projeto é uma base reutilizável para desenvolver extensões que estendem funcionalidades do ChatLabel. Já inclui:
+### Desenvolvimento
 
-- ✅ Context de atendimento global
-- ✅ Integração com eventos do ChatLabel
-- ✅ Navegação entre rotas dinâmica
-- ✅ Sistema de variáveis de ambiente
-- ✅ API de integração estruturada
+```bash
+pnpm install
+pnpm dev
+```
 
----
+Acesse `http://localhost:5173`
 
-## 🛠️ Configuração Inicial
+### Docker
 
-### Pré-requisitos
+```bash
+docker-compose up
+```
 
-- Node.js e npm (ou yarn/pnpm) instalados
-
-### Instalação
-
-1. **Clone o repositório:**
-
-   ```bash
-   git clone <url-do-repositorio>
-   cd extensao-chatlabel
-   ```
-
-2. **Instale as dependências:**
-
-   ```bash
-   npm install
-   # ou
-   yarn install
-   # ou
-   pnpm install
-   ```
-
-3. **Configure as variáveis de ambiente:**
-   Edite o arquivo `.env` na raiz do projeto:
-   ```env
-   VITE_CHATLABEL_TOKEN_KEY=user.goalfy.token
-   VITE_TINTIM_API_URL=https://s.tintim.app/api/v1
-   ```
+Acessa na porta `3000` via nginx.
 
 ---
 
-## 🎨 Customização
+## 📦 Build & Deploy
 
-### 1. Configurar Botões da Navbar
+### Desenvolvimento + Build
 
-Os botões e menus exibidos no ChatLabel são configurados em:
-**`src/components/extension/Extension.ts`**
+```bash
+# Build otimizado
+pnpm build
+
+# Gerar .zip para upload
+pnpm build-zip
+```
+
+O arquivo `dist.zip` é criado pronto para upload.
+
+### 🐳 Docker & Docker Compose
+
+#### Usando Docker Compose
+
+```bash
+docker-compose up
+```
+
+Acessa em `http://localhost:3001`
+
+**Alterar porta no docker-compose.yml:**
+
+```yaml
+services:
+  app:
+    ports:
+      - "8080:80" # Altere 8080 para a porta desejada
+```
+
+Depois execute novamente:
+
+```bash
+docker-compose up --build
+```
+
+#### Build Manual com Docker
+
+```bash
+# Build da imagem
+docker build -t campos-segmentacao:latest .
+
+# Rodar container com porta customizada
+docker run -d -p 8080:80 --name campos-seg campos-segmentacao:latest
+```
+
+Acessa em `http://localhost:8080`
+
+#### Parar/Remover Container
+
+```bash
+# Parar
+docker-compose down
+
+# Ou manualmente
+docker stop campos-seg
+docker rm campos-seg
+```
+
+---
+
+## 🎯 Como Usar
+
+### Listar Atributos
+
+Os atributos do contato são carregados automaticamente na tela inicial:
+
+```tsx
+import { useAttendance } from "./context/AttendanceContext";
+
+function MyComponent() {
+  const { attendance } = useAttendance();
+
+  return <p>Contato: {attendance?.contato.id}</p>;
+}
+```
+
+### Criar Novo Atributo
+
+Acesse `/create-attribute` ou clique em "Novo Atributo" na tela principal.
+
+Sistema evita duplicação - atributos com chave existente são sobrescritos.
+
+### Context Global
+
+Use `useAttendance()` para acessar dados do atendimento em qualquer componente:
+
+- `attendance` - dados do cliente e atendimento
+- `isOpen` - se há atendimento ativo
+
+---
+
+## 📁 Estrutura
+
+```
+src/
+├── api/
+│   ├── chatlabel/        # ChatLabel attendance API
+│   └── wl-client/        # ChatLabel utilities
+├── components/
+│   ├── ContactAttributes # Lista de atributos
+│   └── extension/        # Inicialização e navbar
+├── pages/
+│   └── CreateAttribute   # Formulário de criação
+├── context/              # AttendanceContext
+├── utils/                # Helpers (validation, format, etc)
+└── main.tsx              # Router e providers
+```
+
+---
+
+## 🔧 Configuração
+
+### Variáveis de Ambiente (.env)
+
+```env
+# Token ChatLabel (opcional)
+VITE_CHATLABEL_TOKEN_KEY=user.goalfy.token
+```
+
+### Adicionar Rotas
+
+Edite `src/main.tsx`:
+
+```typescript
+const knownRoutes = ["/create-attribute", "/nova-rota"];
+```
+
+### Customizar Navbar
+
+Edite `src/components/extension/Extension.ts`:
 
 ```typescript
 navbar: [
   {
-    id: "19123",
-    icon_url: "http://localhost/docs/shopping.png",
-    text: "Integração Tintim",
-    type: "group",
-    parentId: "modules",
-  },
-  {
-    id: "config",
+    id: "novo-botao",
     type: "item",
-    icon_url: "http://localhost/docs/info.png",
-    text: "Configurações",
-    parentId: "19123",
-    callback: () => {
-      navigateTo("configs");
-    },
+    text: "Botão",
+    callback: () => navigateTo("nova-rota"),
   },
 ];
 ```
 
-**Para adicionar novos botões:**
-
-- Adicione objetos ao array `navbar`
-- `type: "group"` = grupo/categoria
-- `type: "item"` = botão clicável
-- Use `callback` para definir a ação ao clicar
-
-### 2. Adicionar Novas Rotas
-
-Edite `src/main.tsx` para adicionar rotas:
-
-```typescript
-const knownRoutes = ["/configs", "/nova-rota"];
-
-const router = createBrowserRouter([
-  { path: "/", element: <App /> },
-  { path: "/configs", element: <ConfigureExtension /> },
-  { path: "/nova-rota", element: <NovaPage /> },
-]);
-```
-
-### 3. Usar o Context de Atendimento
-
-Em qualquer componente:
-
-```typescript
-import { useAttendance } from "./context/AttendanceContext";
-
-function MeuComponente() {
-  const { attendance, isOpen } = useAttendance();
-
-  if (!attendance) return <p>Sem atendimento</p>;
-
-  return <p>Cliente: {attendance.clienteName}</p>;
-}
-```
-
 ---
 
-## 🚀 Build para Produção
+## 📚 Stack
 
-### Gerar arquivos otimizados
-
-```bash
-npm run build
-# ou
-yarn build
-# ou
-pnpm build
-```
-
-### Gerar arquivo .zip
-
-Após o build, você pode gerar automaticamente um arquivo `.zip` pronto para upload:
-
-```bash
-npm run zip
-# ou
-yarn zip
-# ou
-pnpm zip
-```
-
-**Atalho (build + zip em um comando):**
-
-```bash
-npm run build-zip
-# ou
-yarn build-zip
-# ou
-pnpm build-zip
-```
-
-O arquivo `dist.zip` será criado dentro da pasta `dist/`, contendo todos os arquivos necessários para deploy.
-
-Após o build, a pasta `dist/` conterá todos os arquivos estáticos:
-
-```
-dist/
-├── index.html
-├── assets/
-│   ├── main-xxxxxxxx.css
-│   └── main-yyyyyyyy.js
-└── ...
-```
-
-### Deploy
-
-1. Faça upload da pasta `dist/` completa para o servidor de hospedagem
-2. Crie a extensão no painel administrativo do ChatLabel
-3. Configure a URL da extensão apontando para `index.html`
-
----
-
-## 📁 Estrutura do Projeto
-
-```
-src/
-├── api/               # Integrações com APIs externas
-│   ├── chatlabel/     # API ChatLabel
-│   ├── tintim/        # API Tintim (exemplo)
-│   └── wl-client/     # Utilitários do cliente
-├── components/
-│   └── extension/     # ⚠️ Configuração da extensão (navbar, eventos)
-├── context/           # Context global (atendimento)
-├── pages/             # Páginas/rotas da extensão
-├── utils/             # Utilitários (navegação, helpers)
-├── config/            # Configurações e variáveis de ambiente
-└── main.tsx           # Entry point - rotas e providers
-```
-
----
-
-## 🔧 Desenvolvimento
-
-```bash
-npm run dev
-# ou
-yarn dev
-# ou
-pnpm dev
-```
-
-Acesse: `http://localhost:5173`
-
----
-
-## 📝 Notas Importantes
-
-- **Basename dinâmico**: A extensão funciona em qualquer diretório (ex: `sunchat.com.br/extensoes/minha-extensao`)
-- **Eventos**: Todos os eventos do ChatLabel são escutados no `Extension.ts`
-- **Evita duplicação**: O sistema impede que a extensão inicialize mais de uma vez
-- **Context isolado**: Cada componente acessa dados do atendimento via `useAttendance()`
-
----
-
-## 🤝 Suporte
-
-Se precisar de ajuda ou encontrar problemas, entre em contato.
+- **React 19** + TypeScript
+- **Vite** - Build rápido
+- **Material-UI** - Componentes
+- **React Router** - Navegação
+- **Docker** + Nginx - Deploy
